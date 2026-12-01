@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "6.1.0",
-  "total": 471,
+  "version": "6.6.0",
+  "total": 477,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -83,6 +83,12 @@
       "domains_availability_check",
       "domains_availability_suggest-names-from",
       "domains_availability_suggest-names-from-description",
+      "domains_folders_add-to",
+      "domains_folders_create",
+      "domains_folders_delete",
+      "domains_folders_list",
+      "domains_folders_remove-from",
+      "domains_folders_update",
       "domains_forwarding_create",
       "domains_forwarding_delete",
       "domains_forwarding_get",
