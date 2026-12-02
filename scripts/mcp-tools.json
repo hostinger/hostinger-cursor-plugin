@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "6.6.0",
-  "total": 477,
+  "version": "6.8.2",
+  "total": 479,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -268,7 +268,9 @@
       "hosting_websites_create-deprecated",
       "hosting_websites_delete",
       "hosting_websites_deploy-static-site-archive",
+      "hosting_websites_generate-images",
       "hosting_websites_get-settings",
+      "hosting_websites_image-generation-result",
       "hosting_websites_list",
       "hosting_websites_list-domains",
       "hosting_websites_list-setups",

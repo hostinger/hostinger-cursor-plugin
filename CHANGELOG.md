@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.4] - 2026-12-02
+
+### Changed
+
+- Synced with `@hostinger/mcp` 6.8.2: audit-vps, deploy-to-hosting, deploy-to-vps, hostinger-connect, hostinger-headless, operation catalog, provision-vps, secure-vps, troubleshoot-vps
+
 ## [0.4.3] - 2026-12-01
 
 ### Changed
