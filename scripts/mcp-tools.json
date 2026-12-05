@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "6.8.2",
-  "total": 479,
+  "version": "6.11.0",
+  "total": 480,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -451,6 +451,7 @@
       "vps_virtual-machines_get",
       "vps_virtual-machines_list",
       "vps_virtual-machines_metrics",
+      "vps_virtual-machines_metrics-deprecated",
       "vps_virtual-machines_purchase",
       "vps_virtual-machines_recreate",
       "vps_virtual-machines_reset-hostname",
