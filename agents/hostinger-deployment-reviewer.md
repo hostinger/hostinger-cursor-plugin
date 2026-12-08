@@ -16,7 +16,7 @@ The `deploy-to-hosting` skill runs the deploy itself; this agent only reviews.
 ## What to check
 
 1. **Deploy method** — anything with a `package.json` and a build script must deploy as a Node.js app: `hosting_deploy` builds it when given the project directory, never a prebuilt archive with a static `type`, which is served as-is.
-2. **Plan** — Node.js apps run on Business and Cloud plans; `hosting_orders_list` shows the plan behind the target website's `order_id`.
+2. **Plan** — Node.js apps run on every Shared and Cloud plan; `hosting_orders_list` shows the plan behind the target website's `order_id`.
 3. **Node version** — does `engines.node` resolve to `18`, `20`, `22` or `24`? Anything else needs an explicit `node_version`.
 4. **Framework** — if `app_type` is set, is it one of `create-react-app`, `gatsby`, `vite`, `angular`, `react`, `vue`, `parcel`, `next`, `nuxt`, `nest`, `express`, `fastify`, `astro`, `svelte`, `svelte-kit`, `hono`, `react-router`, `nitro`, `other`? Otherwise omit it and let detection run.
 5. **Entry file** — express, fastify, nest, nuxt and hono apps need `entry_file`.
@@ -35,7 +35,7 @@ Reply with a checklist:
 
 ```
 - [x] Deploy method: hosting_deploy as a Node.js app (build required)
-- [x] Plan: Business
+- [x] Plan: Premium
 - [x] Node version: 22 (supported)
 - [x] app_type: svelte-kit
 - [ ] PORT: hardcoded in server.js:42 — change to process.env.PORT
