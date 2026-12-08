@@ -91,7 +91,6 @@ jobs:
           NEW="$MAJOR.$MINOR.$((PATCH + 1))"
           jq --arg v "$NEW" '.version = $v' .cursor-plugin/plugin.json > plugin.tmp
           mv plugin.tmp .cursor-plugin/plugin.json
-          sed -i "s/plugin;cursor;$OLD/plugin;cursor;$NEW/g" mcp.json
           ENTRY="## [$NEW] - $(date -u +%F)\n\n### Changed\n\n- Synced with \`@hostinger/mcp\` $V: $CHANGES\n"
           awk -v e="$ENTRY" 'NR==2 { print; printf "%s\n", e; next } { print }' CHANGELOG.md > CHANGELOG.tmp
           mv CHANGELOG.tmp CHANGELOG.md

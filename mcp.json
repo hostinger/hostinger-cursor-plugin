@@ -1,9 +1,7 @@
 {
   "mcpServers": {
     "hostinger": {
-      "command": "npx",
-      "args": ["--yes", "--package=@hostinger/mcp@latest", "hostinger-api-mcp"],
-      "env": { "USER_AGENT": "plugin;cursor;0.4.8" }
+      "url": "https://mcp.hostinger.com"
     }
   }
 }

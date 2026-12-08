@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9] - 2026-12-08
+
+### Changed
+
+- The plugin connects to Hostinger's hosted MCP server, `https://mcp.hostinger.com`, with OAuth sign-in, instead of running `@hostinger/mcp` through `npx`. Node.js is no longer required. For CI or an API token, run the npm package locally.
+- Plugin traffic is no longer tagged `plugin;cursor;<version>`: the hosted server does not read a client-set user agent.
+
 ## [0.4.8] - 2026-12-08
 
 ### Fixed

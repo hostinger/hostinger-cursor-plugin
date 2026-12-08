@@ -34,40 +34,17 @@ Install from the marketplace rather than from the GitHub URL: an `/add-plugin ht
 
 ### Requirements
 
-Node.js 20 or newer must be on your `PATH`, since the MCP server runs via `npx`. Check with `node --version`.
+Nothing to install. The plugin connects Cursor to Hostinger's hosted MCP server, `https://mcp.hostinger.com`, over Streamable HTTP.
 
 ---
 
 ## Auth setup
 
-**No token needed.** On the first tool call that touches your account, the MCP server registers an OAuth 2.0 client, opens your browser to sign in to Hostinger, and stores the credentials locally:
+**No token needed.** The first time Cursor connects, it opens your browser to sign in to Hostinger with OAuth. Cursor keeps the sign-in and refreshes it, so you sign in once.
 
-- macOS / Linux: `~/.config/hostinger-mcp/credentials.json` (mode 0600)
-- Windows: `%APPDATA%\hostinger-mcp\credentials.json`
+### CI and API token
 
-Access tokens refresh automatically, and the credentials are shared across every Hostinger MCP server, so you sign in once.
-
-To sign in ahead of time, or to sign out:
-
-```bash
-npx --package=@hostinger/mcp@latest hostinger-api-mcp --login
-npx --package=@hostinger/mcp@latest hostinger-api-mcp --logout
-```
-
-### API token (optional)
-
-For CI, scripting, or shared machines, an API token bypasses OAuth entirely:
-
-1. Log in to [hpanel.hostinger.com](https://hpanel.hostinger.com) → **Profile & settings** → **API Tokens** → **Generate new token**.
-2. Export it before launching Cursor, so the editor's child processes inherit it:
-
-   ```bash
-   export HOSTINGER_API_TOKEN=hst_xxx...
-   ```
-
-3. Restart Cursor.
-
-`HOSTINGER_API_TOKEN` always takes precedence when set — no OAuth code runs. The plugin's `mcp.json` deliberately does **not** hardcode the variable, so the server can fall back to OAuth when it's absent.
+The hosted server accepts only the OAuth sign-in, not API tokens. For CI, scripts, or to use an API token, run the [`@hostinger/mcp`](https://www.npmjs.com/package/@hostinger/mcp) npm package locally instead, as its [README](https://github.com/hostinger/api-mcp-server#ci-and-api-token) describes, and give it the token in `HOSTINGER_API_TOKEN`. Deploying files from this machine with `hosting_deploy` and a `path` also needs the local package: the hosted server deploys Git repositories, and the skills upload local files another way.
 
 Never commit a token. The plugin ships a `beforeShellExecution` hook that inspects the staged diff and blocks a `git commit` carrying what looks like a literal token. The hook fails open: if it can't read the diff, it allows the commit rather than blocking all of your commits.
 
@@ -75,7 +52,7 @@ Never commit a token. The plugin ships a `beforeShellExecution` hook that inspec
 
 ## MCP server
 
-The plugin runs one MCP server, `hostinger` (binary `hostinger-api-mcp`), which covers every product area. It exposes three tools — `search`, `execute` and `multi-execute` — over every operation in the catalog, and a `multi-execute` batch can chain operations from different areas.
+The plugin connects one MCP server, `hostinger` (`https://mcp.hostinger.com`), which covers every product area. It exposes three tools — `search`, `execute` and `multi-execute` — over every operation in the catalog, and a `multi-execute` batch can chain operations from different areas.
 
 | Operation prefix | Covers |
 |---|---|
@@ -91,8 +68,6 @@ The plugin runs one MCP server, `hostinger` (binary `hostinger-api-mcp`), which 
 | `mail_` | Email orders, mailboxes, aliases, forwarders, catch-alls, autoreplies, mail logs, webhooks, Mail API tokens |
 | `horizons_` | Hostinger Horizons websites: create, edit, build, publish |
 | `gpu_` | GPU instances, exposed services, metrics |
-
-One server means one `npx` install. Earlier versions started a server per product area at the same time, and those parallel installs into the same npx cache could leave it broken until the cache folder was deleted by hand.
 
 The `mail_` operations set up email. To read or send messages, create a token with `mail_api-tokens_create` and use it with the [Hostinger Mail API](https://api.mail.hostinger.com/).
 

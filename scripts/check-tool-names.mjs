@@ -137,64 +137,29 @@ for (const file of targets) {
   });
 }
 
-// The mcp.json binaries must map onto real tool groups, otherwise a server
-// starts with zero tools and nothing obviously fails.
-const mcpConfig = JSON.parse(readFileSync(path.join(repoRoot, "mcp.json"), "utf8"));
-const manifest = JSON.parse(
-  readFileSync(path.join(repoRoot, ".cursor-plugin", "plugin.json"), "utf8"),
-);
-const binaryProblems = [];
-const COMBINED_BINARY = "hostinger-api-mcp";
-
-for (const [key, server] of Object.entries(mcpConfig.mcpServers ?? {})) {
-  const binary = (server.args ?? []).at(-1);
-  const group = String(binary).replace(/^hostinger-/, "").replace(/-mcp$/, "");
-  if (binary !== COMBINED_BINARY && !Object.hasOwn(catalog.groups, group)) {
-    binaryProblems.push(`${key}: "${binary}" does not map to a tool group in the catalog`);
-  }
-
-  // USER_AGENT carries the plugin version for Hostinger-side attribution, so a
-  // version bump that misses mcp.json would silently report the old one.
-  const expectedUserAgent = `plugin;cursor;${manifest.version}`;
-  const actualUserAgent = server.env?.USER_AGENT;
-  if (actualUserAgent !== expectedUserAgent) {
-    binaryProblems.push(
-      `${key}: USER_AGENT is "${actualUserAgent}", expected "${expectedUserAgent}" to match plugin.json`,
-    );
-  }
-}
-
-if (problems.length > 0 || binaryProblems.length > 0) {
+if (problems.length > 0) {
   console.error(`Check failed against ${catalog.package}@${catalog.version}.\n`);
 
   for (const { file, line, token } of problems) {
     console.error(`  ${file}:${line}  unknown tool \`${token}\``);
   }
-  for (const message of binaryProblems) {
-    console.error(`  mcp.json  ${message}`);
-  }
 
-  if (problems.length > 0) {
-    console.error(
-      [
-        "",
-        "Every backticked identifier that reads like an MCP tool must exist in",
-        "scripts/mcp-tools.json. If the catalog is stale, regenerate it:",
-        "",
-        "  node scripts/sync-mcp-tools.mjs",
-        "",
-        "If the identifier is a request field or some other non-tool name, add it",
-        "to NON_TOOL_IDENTIFIERS in scripts/check-tool-names.mjs.",
-      ].join("\n"),
-    );
-  }
+  console.error(
+    [
+      "",
+      "Every backticked identifier that reads like an MCP tool must exist in",
+      "scripts/mcp-tools.json. If the catalog is stale, regenerate it:",
+      "",
+      "  node scripts/sync-mcp-tools.mjs",
+      "",
+      "If the identifier is a request field or some other non-tool name, add it",
+      "to NON_TOOL_IDENTIFIERS in scripts/check-tool-names.mjs.",
+    ].join("\n"),
+  );
 
   process.exit(1);
 }
 
 console.log(
   `Tool-name check passed: ${seen.size} distinct tools referenced, all present in ${catalog.package}@${catalog.version}.`,
-);
-console.log(
-  `MCP binary check passed: ${Object.keys(mcpConfig.mcpServers ?? {}).length} servers map to real tool groups.`,
 );
