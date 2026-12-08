@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.8] - 2026-12-08
+
+### Fixed
+
+- The deployment reviewer no longer flags Single and Premium plans as unable to run Node.js apps: Node.js runs on every Shared and Cloud plan.
+
 ## [0.4.7] - 2026-12-05
 
 ### Changed
