@@ -66,6 +66,8 @@ const NON_TOOL_IDENTIFIERS = new Set([
   "siteurl",
   "mail_sent",
   "mail_failed",
+  // Headless site.json fields
+  "feedback_url",
 ]);
 
 /** Ignore fenced code blocks: JSON examples and shell snippets aren't guidance. */
