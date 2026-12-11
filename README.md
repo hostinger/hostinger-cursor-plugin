@@ -44,7 +44,7 @@ Nothing to install. The plugin connects Cursor to Hostinger's hosted MCP server,
 
 ### CI and API token
 
-The hosted server accepts only the OAuth sign-in, not API tokens. For CI, scripts, or to use an API token, run the [`@hostinger/mcp`](https://www.npmjs.com/package/@hostinger/mcp) npm package locally instead, as its [README](https://github.com/hostinger/api-mcp-server#ci-and-api-token) describes, and give it the token in `HOSTINGER_API_TOKEN`. Deploying files from this machine with `hosting_deploy` and a `path` also needs the local package: the hosted server deploys Git repositories, and the skills upload local files another way.
+The hosted server accepts only the OAuth sign-in, not API tokens. For CI, scripts, or to use an API token, run the [`@hostinger/mcp`](https://www.npmjs.com/package/@hostinger/mcp) npm package locally instead, as its [README](https://github.com/hostinger/mcp#ci-and-api-token) describes, and give it the token in `HOSTINGER_API_TOKEN`. Deploying files from this machine with `hosting_deploy` and a `path` also needs the local package: the hosted server deploys Git repositories, and the skills upload local files another way.
 
 Never commit a token. The plugin ships a `beforeShellExecution` hook that inspects the staged diff and blocks a `git commit` carrying what looks like a literal token. The hook fails open: if it can't read the diff, it allows the commit rather than blocking all of your commits.
 
@@ -71,7 +71,7 @@ The plugin connects one MCP server, `hostinger` (`https://mcp.hostinger.com`), w
 
 The `mail_` operations set up email. To read or send messages, create a token with `mail_api-tokens_create` and use it with the [Hostinger Mail API](https://api.mail.hostinger.com/).
 
-Operation names follow the API — `hosting_websites_list`, `dns_records_list`, `billing_subscriptions_list` — and the prefix tells you which product area the operation belongs to. For the full catalog, see [`scripts/mcp-tools.json`](scripts/mcp-tools.json) or [hostinger/api-mcp-server](https://github.com/hostinger/api-mcp-server).
+Operation names follow the API — `hosting_websites_list`, `dns_records_list`, `billing_subscriptions_list` — and the prefix tells you which product area the operation belongs to. For the full catalog, see [`scripts/mcp-tools.json`](scripts/mcp-tools.json) or [hostinger/mcp](https://github.com/hostinger/mcp).
 
 ### Already using the VS Code extension?
 
@@ -104,7 +104,7 @@ Invoke a skill with `/<name>` in chat, or let the agent pick it from your reques
 | [`migrate-to-hosting`](skills/migrate-to-hosting/SKILL.md) | Move a site from another host; test the copy before DNS moves. |
 | [`hostinger-headless`](skills/hostinger-headless/SKILL.md) | Build a new site from a prompt — hosting, domain, optional store or WordPress backend, deploy. |
 
-The skills come from [hostinger/api-mcp-server](https://github.com/hostinger/api-mcp-server) and are synced into `skills/` by `scripts/sync-skills.mjs` — change them upstream, not here.
+The skills come from [hostinger/mcp](https://github.com/hostinger/mcp) and are synced into `skills/` by `scripts/sync-skills.mjs` — change them upstream, not here.
 
 ## Rules
 
@@ -145,7 +145,7 @@ node scripts/sync-skills.mjs ../public-api-generator/mcp/assets/skills
 
 ## Links
 
-- MCP server source: https://github.com/hostinger/api-mcp-server
+- MCP server source: https://github.com/hostinger/mcp
 - MCP server on npm: https://www.npmjs.com/package/@hostinger/mcp
 - Hostinger VS Code extension: https://open-vsx.org/extension/hostinger/hostinger-connector
 - Hostinger API docs: https://developers.hostinger.com
