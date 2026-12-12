@@ -1,6 +1,6 @@
 ---
 name: troubleshoot-website
-description: "Diagnose and fix a website on Hostinger web hosting (Shared, Cloud or Agency plans) that is down, slow, erroring, insecure or failing to build. Checks the site from outside, reads builds, runtime logs, WordPress health, SSL, cache and PHP settings through the Hostinger MCP, names the cause with evidence, and applies the fix once the user agrees. Triggers: my site is down, site not loading, 500 / 502 / 503 error, white screen, error establishing a database connection, site is slow, SSL or certificate warning, not secure, changes not showing, Node.js build failed, app keeps crashing."
+description: "Diagnose and fix a website on Hostinger web hosting (Shared, Cloud or Agency plans) that is down, slow, erroring, insecure or failing to build. Checks the site from outside, reads builds, runtime and error logs, malware scans, WordPress health, SSL, cache and PHP settings through the Hostinger MCP, names the cause with evidence, and applies the fix once the user agrees. Triggers: my site is down, site not loading, 500 / 502 / 503 error, white screen, error establishing a database connection, site is slow, SSL or certificate warning, not secure, changes not showing, site hacked or malware warning, redirects to the old domain, Node.js build failed, app keeps crashing."
 ---
 
 # Troubleshoot a website
@@ -10,7 +10,7 @@ One website and one symptom in; a named cause, the evidence for it, and a fix ou
 ## Calling the operations
 
 - Read the `inputSchema` that `search` returns before the first call of each operation. If a name below is rejected as unknown, `search` for what the step does (e.g. "ssl status").
-- Batch reads with `multi-execute` and pass values between steps with `$steps.<i>.<path>`, e.g. `"$steps.0.data.0.username"`. A batch stops at its first failure.
+- Batch reads with `multi-execute-read` and pass values between steps with `$steps.<i>.<path>`, e.g. `"$steps.0.data.0.username"`. A batch stops at its first failure.
 - The Hostinger Connector runs each product as its own MCP server (`hosting`, `wordpress`, `agency-hosting`, `domains`, `dns`), so a batch can only chain operations from one server. When `search` cannot find an operation, that product group is switched off in the Connector — ask the user to enable it.
 
 ## 1. Find the website
@@ -34,7 +34,8 @@ dig +short NS DOMAIN; dig +short A DOMAIN; dig +short CAA DOMAIN
 
 - Hostinger responses carry `platform: hostinger` and `panel: hpanel`. Without them, or with DNS pointing elsewhere, traffic is not reaching this hosting — hand over to the `connect-domain` skill.
 - Certificate or TLS errors → [SSL](#ssl).
-- `5xx`, a blank page or an error page → [By website type](#3-by-website-type).
+- `5xx`, a blank page or an error page → on Shared and Cloud read `hosting_websites_error-logs` first, then [By website type](#3-by-website-type). An empty `logs` list on a PHP site can mean the `log_errors` PHP option is off: once the user agrees, turn it on with `hosting_php_update` (`options: {"log_errors": "On"}`) and load the page again so the error is logged.
+- Redirects to a site the user does not know, pages or links nobody published, or a browser malware warning → on Shared and Cloud, `hosting_malware_show-scan-overview` gives the scanner, the detection counts and the last scan, and `hosting_malware_list-files` with `domain` and `status: "detected"` lists what is still in place. For a redirect to the site's previous domain after a domain change, check the site URL first ([WordPress](#wordpress-wordpress)), and come back here when it does not explain the redirect.
 - `200` with old content → cache: `hosting_cache_clear` (also purges the Hostinger CDN; pass `directory` for WordPress in a subfolder), plus `wordpress_litespeed-cache_purge-lite-speed` for WordPress; Agency: `agency-hosting_cache_clear-website`.
 - Slow first byte → [Slow site](#slow-site). Behind the Hostinger CDN, `x-hcdn-upstream-rt` is the origin's own response time in seconds; a small value there means the server is not the bottleneck.
 
@@ -46,8 +47,8 @@ dig +short NS DOMAIN; dig +short A DOMAIN; dig +short CAA DOMAIN
 
 Batch `hosting_get-deployment` (the latest build with its log, failure analysis and stored settings), `hosting_nodejs_runtime-logs` (`period: "1h"`, `levels: ["ERROR", "WARN"]`) and `hosting_nodejs_list-environment-variables` (keys only; values always come back masked).
 
-- Latest build `failed`: `hosting_get-deployment` already holds the `analysis` (fetched once per build — the API re-runs it on every call and allows 5 a minute). A wrongly detected framework, output directory or missing `entry_file` is the usual cause: compare the returned `buildSettings` with the project and deploy again with corrected `appType`, `outputDirectory`, `buildScript` or `entryFile`; a Git deploy stores them, so pushes build correctly too. A site deployed on the hosted server from uploaded files has no `hosting_deploy` to repeat: rebuild through `hosting_nodejs_start-build` with the corrected values and store them with `hosting_nodejs_update-build-settings`.
-- Build `completed` but the app errors: read the runtime logs; entries older than `last_deployed_at` belong to the previous deploy. A variable the code reads but the key list lacks is fixed with the `deploy-to-hosting` skill's environment step. `Access denied for user '…'@'::1'` means the app connects to `localhost` — `DB_HOST` must be `127.0.0.1`.
+- Latest build `failed`: `hosting_get-deployment` already holds the `analysis` (fetched once per build — the API re-runs it on every call and allows 5 a minute). A wrongly detected framework, output directory or `entry_file` is the usual cause: compare the returned `buildSettings` with the project and deploy again with corrected `appType`, `outputDirectory`, `buildScript`, `entryFile` or `runtime`; a Git deploy stores them, so pushes build correctly too. A site deployed on the hosted server from uploaded files has no `hosting_deploy` to repeat: rebuild through `hosting_nodejs_start-build` with the corrected values and store them with `hosting_nodejs_update-build-settings`.
+- Build `completed` but the app errors: read the runtime logs; entries older than `last_deployed_at` belong to the previous deploy. A TypeScript `entry_file` (`.ts`, `.mts`, `.tsx`) runs only with `runtime: bun`: deploy again with `runtime: "bun"`, or with the built JavaScript file as `entryFile`. A variable the code reads but the key list lacks is fixed with the `deploy-to-hosting` skill's environment step. `Access denied for user '…'@'::1'` means the app connects to `localhost` — `DB_HOST` must be `127.0.0.1`.
 - Hung process: `hosting_nodejs_restart-application` (restarts without rebuilding).
 
 ### WordPress (`wordpress`)
@@ -57,6 +58,7 @@ Batch `hosting_get-deployment` (the latest build with its log, failure analysis 
 - Invalid install: `validation_error` names the problem.
 - Broken after a plugin or theme change: deactivate suspects one at a time with `wordpress_plugins_deactivate` (queued — allow a few seconds), re-run the step 2 check after each, and reactivate with `wordpress_plugins_activate` any that were not the cause.
 - Maintenance page stuck: `wordpress_maintenance_toggle` with `enabled: false`.
+- Redirects or links to the old domain after a domain change or migration: `wordpress_installations_show-site-url` and compare `site_url` and `home` with the domain of the install. `wordpress_installations_reset-site-url` sets both back to that domain and directory and cannot be undone; when the old address is on another domain it is also replaced across the database, so offer the backup first ([Apply the fix](#apply-the-fix)). Confirm with the user before running it, and leave a site that is deliberately served from another domain as it is. The reset runs in the background: show the site URL again after a minute or two, which confirms the two values only.
 - "Error establishing a database connection": `hosting_databases_list` with `domain`; corrupted tables are fixed by `hosting_databases_repair` (runs in the background). `wp-config.php` cannot be read through the API because files with secrets are refused — for credential checks hand the user `hosting_databases_phpmyadmin-link`.
 - Memory or upload-size errors → [PHP](#php).
 
@@ -95,10 +97,11 @@ Agency, `agency-hosting_ssl_website-status` for each domain: every domain allows
 
 ## Apply the fix
 
-State the cause, the evidence and the single change proposed, and make it only after the user agrees. Then re-run the step 2 check, polling any queued job first, to show the symptom is gone. When the fix needs something the API cannot do, say so and name the hPanel page.
+State the cause, the evidence and the single change proposed, and make it only after the user agrees. On Shared and Cloud, when the fix changes files or databases, offer a fresh backup first with `hosting_backups_create` and poll `hosting_backups_list-requests` every minute until the request is `completed`, or `failed`: then report its `error` and ask whether to go ahead without a backup. A `409` means a backup is already running: follow the request in `backup_request_id`. A `429` means a backup was taken recently: tell the user and go on. A `422` means the plan does not include manual backups (Business and higher plans do): from `hosting_backups_list-snapshots` show the newest snapshot of each `type` the fix touches with its `created_at`, and ask the user to confirm it is recent enough; when there is none, say so and ask whether to go ahead. Then re-run the step 2 check, polling any queued job first, to show the symptom is gone. When the fix needs something the API cannot do, say so and name the hPanel page.
 
 ## Not available through the API
 
-- Website backups and restores — hPanel's Backups page.
+- Restoring a backup, and backups on Agency plans — hPanel's Backups page. On Shared and Cloud, `hosting_backups_list-restores` shows whether a restore is still `processing`, `completed` or `failed`, with the reason in `error`.
 - CPU, memory and process usage for Shared and Cloud plans.
-- PHP error and access logs.
+- Access logs, and error logs on Agency plans.
+- Removing or cleaning detected malware, and malware scan results on Agency plans.

@@ -10,7 +10,7 @@ Check first, report, then update only what the user approves — one site at a t
 ## Calling the operations
 
 - Read the `inputSchema` that `search` returns before the first call of each operation. If a name below is rejected as unknown, `search` for what the step does (e.g. "wordpress plugins update").
-- Batch reads with `multi-execute` (up to 20 steps a batch). Batches chain operations from one server only — the Hostinger Connector runs `wordpress`, `hosting` and `agency-hosting` as separate servers.
+- Batch reads with `multi-execute-read` (up to 20 steps a batch). Batches chain operations from one server only — the Hostinger Connector runs `wordpress`, `hosting` and `agency-hosting` as separate servers.
 - Updates, activations, uninstalls and core changes are queued jobs: a success response means "queued". Poll the matching read operation every 10–20 s until the change shows; never re-send the write.
 
 ## 1. Find the installs
@@ -43,7 +43,10 @@ Vulnerable items come first. A vulnerable plugin without a fix, or an inactive o
 
 ## 4. Back up first
 
-The API has no backup operation. Before updating, ask the user to create a backup in hPanel or confirm the latest automatic one is recent enough. Say it plainly; the user may choose to go ahead without one.
+Offer a fresh backup before updating. Say it plainly; the user may choose to go ahead without one.
+
+- Shared and Cloud: `hosting_backups_create` with `username` backs up the whole account, files and databases of every site on it, and returns a request with `status: pending`. Poll `hosting_backups_list-requests` every minute and find the request by its `id` until it is `completed`, or `failed`: then report its `error` and ask whether to go ahead without a backup. A `409` means a backup is already running: follow the request in `backup_request_id` instead of creating another. A `429` means a backup was taken recently (within 24 hours of a manual one or 1 hour of an automatic one): tell the user and go on. A `422` means the plan does not include manual backups (Business and higher plans do; Starter, Premium and free trials do not): ask the user to confirm the latest automatic backup is recent enough.
+- Agency Plan: there is no backup operation. Ask the user to create a backup in hPanel or confirm the latest automatic one is recent enough.
 
 ## 5. Update, one site at a time
 
