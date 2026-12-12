@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.10] - 2026-12-12
+
+### Changed
+
+- Synced with `@hostinger/mcp` 10.5.3: audit-hosting, audit-vps, connect-domain, deploy-to-hosting, deploy-to-vps, hostinger-connect, hostinger-headless, maintain-wordpress, migrate-to-hosting, operation catalog, provision-vps, secure-vps, troubleshoot-vps, troubleshoot-website
+
 ## [0.4.9] - 2026-12-08
 
 ### Changed
