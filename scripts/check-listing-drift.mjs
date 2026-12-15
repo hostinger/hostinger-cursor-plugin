@@ -181,7 +181,7 @@ function laggingIssue(s) {
 
 Oldest unlisted plugin change: ${commitLink(s.oldest.sha)} ${s.oldest.subject}, ${s.oldest.date.toISOString().slice(0, 10)} (${s.ageDays} days ago). \`main\` is ${s.behindBy} commits ahead of the listing.
 
-**What to do:** Cursor never pulls updates from this repo: the listing is pinned to a commit and Cursor re-syncs it on request. Email ${CURSOR_EMAIL} asking to re-sync plugin \`hostinger\` from ${REPO} to commit \`${s.mainSha}\` (v${s.mainVersion}). Don't resubmit at cursor.com/marketplace/publish: that creates a duplicate listing. Cursor's queue can take weeks, so this issue stays open until the listing shows the new commit; the next weekly run (or a manual run of the \`listing-drift\` workflow) after that closes it.
+**What to do:** Cursor never pulls updates from this repo: the listing is pinned to a commit and Cursor re-syncs it on request. Email ${CURSOR_EMAIL} asking to re-sync plugin \`hostinger\` from ${REPO} to commit \`${s.mainSha}\` (v${s.mainVersion}). Don't resubmit at cursor.com/marketplace/publish: that creates a duplicate listing. Cursor's queue can take weeks, so this issue stays open until the listing catches up with \`main\`'s version; the next weekly run (or a manual run of the \`listing-drift\` workflow) after that closes it.
 ${footer()}`,
   };
 }
