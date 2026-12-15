@@ -141,7 +141,7 @@ node scripts/sync-skills.mjs ../public-api-generator/mcp/assets/skills
 
 `scripts/mcp-tools.json` is a checked-in snapshot of the published server's operation catalog, so `check-tool-names.mjs` runs offline in CI. `skills/` is generated the same way and is replaced wholesale on every sync. The `mcp-sync` workflow (daily, or on demand from the Actions tab) refreshes both from the latest `@hostinger/mcp` release and opens a `chore/mcp-sync` PR.
 
-Cursor doesn't pick up `main` on its own: each Marketplace update is a resubmission at [cursor.com/marketplace/publish](https://cursor.com/marketplace/publish) that Cursor reviews by hand. The `listing-drift` workflow (Mondays, or on demand) opens an issue labelled `listing-drift` when the listing is missing a plugin version that's been on `main` for more than 30 days, or can't be read, and closes it once the listing catches up. An open `listing-drift` issue means: resubmit the plugin at the current `main`. To preview the check locally, run `DRY_RUN=1 node scripts/check-listing-drift.mjs`.
+Cursor doesn't pick up `main` on its own: Cursor's team bumps the Marketplace listing by hand when asked. Don't resubmit at cursor.com/marketplace/publish; that creates a duplicate submission. The `listing-drift` workflow (Mondays, or on demand) opens an issue labelled `listing-drift` when the listing is missing a plugin version that's been on `main` for more than 30 days, or can't be read, and closes it once the listing catches up. An open `listing-drift` issue means: ask Cursor's team, through Arnas Donauskas's contact there, to bump the listing to `main`'s version. To preview the check locally, run `DRY_RUN=1 node scripts/check-listing-drift.mjs`.
 
 ---
 
