@@ -8,11 +8,11 @@
  *   DRY_RUN=1 LISTED_REF_OVERRIDE=<sha> node scripts/check-listing-drift.mjs
  *   DRY_RUN=1 LISTING_URL=https://cursor.com/nope node scripts/check-listing-drift.mjs
  *
- * Cursor never pulls updates from this repo: Cursor's team bumps the listed
- * version by hand when asked. The listing counts as lagging when main's
+ * Cursor never pulls updates from this repo: a listing is pinned to a commit
+ * and Cursor re-syncs it when asked at marketplace-publishing@cursor.com. The listing counts as lagging when main's
  * plugin version differs from the listed one and the oldest unlisted change to
  * .cursor-plugin/plugin.json is older than LIMIT_DAYS. CI- and docs-only
- * commits don't bump the version, so they never ask Cursor for a bump. A
+ * commits don't bump the version, so they never ask Cursor for a re-sync. A
  * listing that can't be fetched or parsed opens the issue too, so the check
  * never passes silently.
  */
@@ -25,7 +25,8 @@ const LISTING_URL = process.env.LISTING_URL || "https://cursor.com/marketplace/h
 const MANIFEST = ".cursor-plugin/plugin.json";
 const LIMIT_DAYS = 30;
 const LABEL = "listing-drift";
-// Arnas asks Cursor's team to bump the listing; an unreadable listing is a fix to this script.
+// Arnas, as the publisher, emails Cursor for a re-sync; an unreadable listing is a fix to this script.
+const CURSOR_EMAIL = "marketplace-publishing@cursor.com";
 const ASSIGNEE = { lagging: "ArnasDon", unreadable: "eylul-guleryuz" };
 const DRY_RUN = Boolean(process.env.DRY_RUN);
 const TOKEN = process.env.GITHUB_TOKEN || process.env.GH_TOKEN;
@@ -180,7 +181,7 @@ function laggingIssue(s) {
 
 Oldest unlisted plugin change: ${commitLink(s.oldest.sha)} ${s.oldest.subject}, ${s.oldest.date.toISOString().slice(0, 10)} (${s.ageDays} days ago). \`main\` is ${s.behindBy} commits ahead of the listing.
 
-**What to do:** Cursor never pulls updates from this repo, and its team bumps listings by hand. Ask Cursor's team, through Arnas's contact there, to bump the listing to v${s.mainVersion} at ${commitLink(s.mainSha)}. Don't resubmit at cursor.com/marketplace/publish: that creates a duplicate submission. Once the listing shows the new version, the next weekly run (or a manual run of the \`listing-drift\` workflow) closes this issue.
+**What to do:** Cursor never pulls updates from this repo: the listing is pinned to a commit and Cursor re-syncs it on request. Email ${CURSOR_EMAIL} asking to re-sync plugin \`hostinger\` from ${REPO} to commit \`${s.mainSha}\` (v${s.mainVersion}). Don't resubmit at cursor.com/marketplace/publish: that creates a duplicate listing. Cursor's queue can take weeks, so this issue stays open until the listing shows the new commit; the next weekly run (or a manual run of the \`listing-drift\` workflow) after that closes it.
 ${footer()}`,
   };
 }
@@ -191,7 +192,7 @@ function unreadableIssue(reason) {
     title: "Cursor Marketplace listing can't be read",
     body: `The \`listing-drift\` check couldn't tell which commit the [Cursor Marketplace listing](${LISTING_URL}) shows: ${reason}.
 
-**What to do:** open the listing in a browser. If it's gone, ask Cursor's team why, through Arnas's contact there; don't resubmit at cursor.com/marketplace/publish, which creates a duplicate submission. If it's there, the page changed shape or blocked the runner: update \`parseListedRef\` or \`LISTING_URL\` in \`scripts/check-listing-drift.mjs\`, then run the \`listing-drift\` workflow to confirm.
+**What to do:** open the listing in a browser. If it's gone, email ${CURSOR_EMAIL} to ask why; don't resubmit at cursor.com/marketplace/publish, which creates a duplicate listing. If it's there, the page changed shape or blocked the runner: update \`parseListedRef\` or \`LISTING_URL\` in \`scripts/check-listing-drift.mjs\`, then run the \`listing-drift\` workflow to confirm.
 ${footer()}`,
   };
 }
