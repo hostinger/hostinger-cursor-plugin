@@ -43,7 +43,7 @@ The plugin registers one server, `hostinger`, that covers every product area. Th
 ## Operation selection
 
 - Search before you guess. Names follow the API: `hosting_websites_list`, `dns_records_list`, `billing_subscriptions_list`. If `search` returns nothing useful, try other words for what the step does rather than inventing a name.
-- Several endpoints are **batch-oriented**. DNS has no single-record create call: `dns_records_update` takes a zone array, and its `overwrite` flag defaults to `true`, which replaces every record with the same name and type.
+- DNS changes go one record at a time: `dns_records_add` adds a record and keeps the others with the same name and type, and `dns_records_update-one` replaces exactly one value, found by its current `content`.
 - Read before you write: pair a read with every change so you can report the before and after state.
 - For multi-step web hosting work — troubleshooting a site, connecting a domain, deploying, WordPress maintenance, an account audit, a migration — follow the matching skill in this plugin.
 
