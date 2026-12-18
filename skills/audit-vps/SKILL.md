@@ -1,6 +1,6 @@
 ---
 name: audit-vps
-description: "Audit every Hostinger VPS (KVM plans) on the account and report what needs attention: server state and failed actions, CPU, memory, disk and monthly traffic use, firewall missing or not synced, SSH keys, Monarx malware counts, backup age, Docker Manager projects that are not healthy, old OpenVZ servers, and VPS plans about to lapse. Read-only; produces a prioritised to-do list and names the skill or hPanel page that fixes each item. Triggers: what VPS do I have, audit my servers, check all my VPS, which servers need attention, health check my VPS, are my servers secure, is my VPS backed up, when does my VPS expire."
+description: "Audit every Hostinger VPS (KVM plans) on the account and report what needs attention: server state and failed actions, CPU, memory, disk and monthly traffic use, firewall missing or not synced, SSH keys, Monarx malware counts, backup age, Docker Manager projects that are not healthy, old OpenVZ servers, and VPS plans about to lapse. Read-only; produces a prioritised to-do list and names the skill or hPanel page that fixes each item. Triggers: what VPS do I have, audit my servers, check all my VPS, which servers need attention, health check my VPS, are my servers secure, is my VPS backed up, when does my VPS expire. Don't use for: Shared, Cloud or Agency web hosting (use audit-hosting), fixing a server that is down, or servers outside Hostinger."
 ---
 
 # Audit VPS
@@ -10,7 +10,7 @@ Read-only from start to finish. The output is a report; every fix is a separate,
 ## Calling the operations
 
 - Read the `inputSchema` that `search` returns before the first call of each operation. If a name below is rejected as unknown, `search` for what the step does (e.g. "virtual machine metrics").
-- Batch reads with `multi-execute`, up to 20 steps a batch. Batches chain operations from one server only — the Hostinger Connector runs `vps` and `billing` as separate servers. When a product group is switched off, skip its checks and say which were skipped.
+- Batch reads with `multi-execute-read`, up to 20 steps a batch. Batches chain operations from one server only — the Hostinger Connector runs `vps` and `billing` as separate servers. When a product group is switched off, skip its checks and say which were skipped.
 - `vps_virtual-machines_list` returns a plain array; paged lists (`vps_actions_list`, `vps_backups_list`, `vps_firewall_list`) return `data` and `meta`.
 - `Too Many Attempts` is the API rate limit: wait about a minute, then retry that call once, and send no other calls meanwhile. `[VPS:9999] Request failed` (HTTP 500) is usually temporary: retry once later, and if it fails again, report that server as not checked.
 - Call only read operations. Do not take a snapshot, sync a firewall, install Monarx or restart anything during the audit.
@@ -56,7 +56,7 @@ curl -s -o /dev/null -w "%{http_code}\n" --max-time 10 http://IP/
 nc -zv -w 3 IP 3306; nc -zv -w 3 IP 5432; nc -zv -w 3 IP 6379; nc -zv -w 3 IP 27017
 ```
 
-Run each port as its own `nc`, with the IP written out. A loop or a shell variable makes Claude Code ask for approval every time, and macOS `nc` stops after the first port when given a list.
+Run each port as its own `nc`, with the IP written out. A loop or a shell variable makes some clients ask for approval every time, and macOS `nc` stops after the first port when given a list.
 
 Before trusting the scan, run the same check against `192.0.2.1`, a reserved address with no server. Any port that answers there is faked by the local network (a VPN or proxy; 80, 443 and 8080 are common), so check it with `curl` instead. On macOS add `-G 3` to `nc`; without it a port that drops traffic hangs for over a minute.
 

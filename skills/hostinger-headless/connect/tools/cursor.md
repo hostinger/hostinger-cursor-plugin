@@ -5,103 +5,29 @@ description: "Specific Cursor Hostinger MCP Server connection instructions for t
 
 ## Goals
 
-- Install (or reach) the Hostinger MCP in Cursor.
-- Sign the user in with OAuth 2.0 PKCE — the MCP opens a browser so they only need to log in.
+- Make Hostinger MCP tools and Skills available in Cursor.
 - Don't provision hosting, create stores, install WordPress, or deploy by hand here — the skill does all of that. This entry stops at signed in and checking that Hostinger MCP and skills are reachable.
 
-## Step 1 — Install / reach Hostinger MCP
+## Step 1 — Make the MCP tools available
 
-**Prerequisite:** Node.js 20 or newer on `PATH` (`node -v`). The published package engines require `>=20`; use Node 24 if you follow the package README.
+The later stages drive the Hostinger connector through Cursor's native MCP tools.
+Check **both** tool groups (hosting and ecommerce), as *Check both tool groups* in
+`connect/SKILL.md` says: one search tool of the hosted server finds both, "list websites" →
+`hosting_websites_list` and "list stores" → `ecommerce_stores_list`.
 
-The Hostinger MCP is the npm package `@hostinger/mcp`. You do **not** need a global install — Cursor (and this session) run it through the launcher (`~/.hostinger/mcp/`, written by the connect bootstrap), which starts the latest release with `npx` from your home folder. Never run `npx` for it directly: from the project, npx would run the project's own `node`. `<command>` and `<launcher>` below come from the bootstrap's `launcher` event (see `connect/SKILL.md`). Prefer the unified binary `hostinger-api-mcp` (every operation). Scoped binaries such as `hostinger-hosting-mcp` are optional.
+With the Hostinger plugin's tools, both groups found → use them and move on. The plugin brings the
+hosted Hostinger server with it: use only that server's tools and add no other MCP server.
 
-### Option A — no global install (recommended)
+**Signed out or turned off.** When the Hostinger plugin is installed (it is, when this skill came with
+it) and its tools are missing, its server is off or not signed in yet. Ask the user, in one line, to
+open Cursor Settings → MCP, turn on the Hostinger plugin's server and approve the Hostinger sign-in,
+then reply `done`, and end your turn. On the next turn check both groups again and move on. Still
+missing → write `connect.json` and follow *register, restart, resume* in `connect/SKILL.md`: ask the
+user to fully quit and reopen Cursor, then paste the same prompt.
 
-```bash
-# Verify the package/binary is reachable
-cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --version
-```
+Never spawn the server yourself or write a JSON-RPC client to reach it. Every connector call must be a native MCP tool call.
 
-### Option B — global install
-
-```bash
-npm install -g @hostinger/mcp
-# or: yarn global add @hostinger/mcp
-# or: pnpm add -g @hostinger/mcp
-
-hostinger-api-mcp --version
-```
-
-### Register the servers in Cursor
-
-Check **both** tool groups, as *Check both tool groups* in `connect/SKILL.md` says: hosting
-(`mcp__hostinger__*` or `mcp__hostinger-hosting__*`) **and** ecommerce (`mcp__hostinger-ecommerce__*`).
-The scoped `mcp__hostinger-*__*` servers never include ecommerce, so they alone don't count. Both
-present and both registrations run the launcher (*An existing Hostinger registration* in `connect/SKILL.md`) → skip registration: go to Step 2 only if you still need sign-in, otherwise go to Step 3.
-
-If either is missing, register the missing server(s) in `~/.cursor/mcp.json` (global, so every project and every
-later run has them). Merge them into any existing `mcpServers` rather than replacing the file.
-**Do not** put `HOSTINGER_API_TOKEN` in this file when you want OAuth: leave the token unset so
-OAuth can run:
-
-```json
-{
-  "mcpServers": {
-    "hostinger": {
-      "command": "<command>",
-      "args": ["<launcher>"]
-    },
-    "hostinger-ecommerce": {
-      "command": "<command>",
-      "args": ["<launcher>", "hostinger-ecommerce-mcp"]
-    }
-  }
-}
-```
-
-Cursor loads MCP servers only when the editor starts, so after Step 2 write `connect.json` and follow
-*register, restart, resume* in `connect/SKILL.md`, which says when a restart is needed. When it is,
-ask the user to fully quit and reopen Cursor
-(and, if Cursor asks, enable the two Hostinger servers under Settings → MCP), then paste the same
-prompt. Never spawn the server yourself or write a JSON-RPC client to reach it: every connector call
-must be a native MCP tool call.
-
-## Step 2 — Authenticate with OAuth (browser opens)
-
-Prefer OAuth for interactive Cursor use. OAuth works only in **stdio** mode (Cursor's default for this local server). Skip this step if `HOSTINGER_API_TOKEN` is already set in the environment (that bypasses OAuth entirely).
-
-If the connect bootstrap already emitted `logged_in` / `success`, credentials are already on disk — continue to Step 3.
-
-Otherwise run the login command. It registers a dynamic OAuth client (once per machine), **opens the user's browser** to Hostinger's authorization page, listens on a localhost callback, stores tokens, and exits:
-
-```bash
-cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --login
-```
-
-(With a global install: `hostinger-api-mcp --login`.)
-
-What to tell the user:
-
-1. A browser window should open automatically for Hostinger sign-in.
-2. If it does not, the process prints `[OAuth] Opening browser for sign-in:` plus the URL on stderr — show that URL and ask them to open it on **this same machine** (the callback is `http://127.0.0.1:<ephemeral-port>/oauth/callback`).
-3. Wait until the command prints that sign-in succeeded and exits 0.
-
-Credentials are stored and reused automatically:
-
-- macOS / Linux: `~/.config/hostinger-mcp/credentials.json` (mode 0600)
-- Windows: `%APPDATA%\hostinger-mcp\credentials.json`
-
-They are shared across every Hostinger MCP binary. Expired access tokens refresh on their own; a revoked refresh token re-triggers the browser flow.
-
-To sign out later:
-
-```bash
-cd "$HOME" && node "$HOME/.hostinger/mcp/launch.mjs" --logout
-```
-
-**API token (optional, CI / scripts):** set `HOSTINGER_API_TOKEN` in the environment before launching Cursor. When present it always wins and no OAuth code runs. Do not commit the token.
-
-## Step 3 — Hand off
+## Step 2 — Hand off
 
 The skills are already in place: Phase 1 of `connect/SKILL.md` found `<skill>` and its
 `<skill>/VERSION` stamp. Go back to `connect/SKILL.md`, Phase 4.

@@ -21,7 +21,21 @@ import process from "node:process";
 const repoRoot = path.resolve(import.meta.dirname, "..");
 const catalog = JSON.parse(readFileSync(path.join(repoRoot, "scripts", "mcp-tools.json"), "utf8"));
 
-const knownTools = new Set(Object.values(catalog.groups).flat());
+// Tools only the hosted server (mcp.hostinger.com) has, so they are not in the
+// @hostinger/mcp package the catalog is built from. Keep in step with
+// HOSTED_ONLY_TOOLS in the generator that publishes the skills.
+const HOSTED_ONLY_TOOLS = [
+  "hosting_files_upload",
+  "hosting_files_start-upload",
+  "hosting_files_info",
+  "hosting_files_list",
+  "hosting_files_search",
+  "hosting_files_read",
+  "hosting_files_edit",
+  "hosting_files_write",
+  "hosting_shell_run",
+];
+const knownTools = new Set([...Object.values(catalog.groups).flat(), ...HOSTED_ONLY_TOOLS]);
 
 /**
  * Identifiers that look like tool names but aren't: API request/response fields,

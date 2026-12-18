@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.10] - 2026-12-18
+
+### Changed
+
+- Synced with `@hostinger/mcp` 12.4.0: audit-hosting, audit-vps, connect-domain, deploy-to-hosting, deploy-to-vps, edit-website-files, hostinger-connect, hostinger-headless, maintain-wordpress, make-website-agent-ready, migrate-to-hosting, operation catalog, provision-vps, secure-managed-app, secure-vps, set-up-managed-app, troubleshoot-managed-app, troubleshoot-vps, troubleshoot-website
+
 ## [0.4.9] - 2026-12-08
 
 ### Changed

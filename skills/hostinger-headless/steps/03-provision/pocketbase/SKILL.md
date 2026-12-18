@@ -17,7 +17,7 @@ frontend that the frontend step builds and the deploy step ships as a Node.js ap
 > PocketBase build, and never install WordPress at `/cms`: Hostinger refuses a PocketBase backend on a
 > headless WordPress site. The app owns every route except `/api` and `/_`.
 
-All website operations below go through the Hostinger connector (`execute`). Read each operation's
+All website operations below go through the Hostinger connector (its `execute-*` tools). Read each operation's
 `inputSchema` (from `search`) before its first call.
 
 > **Fire vs join (background provision).** For a **fresh site**, the fire half is Step 2's
@@ -184,8 +184,8 @@ them over by name (the email, the file's full path, never the password itself).
   writes the site's fixed copy (title, navigation, pages) to `content-model.md`.
 - **Deploy** is a standard Node.js application deploy, handled by `../../08-deploy/SKILL.md`: it archives
   the **source** (not the build output; exclude `node_modules/`, `.next/`, `dist/`, build output and
-  `.git/`), then deploys with `hosting_deploy` (`type: "nodejs"`, upload + server-side `npm install` +
-  build, one shot) passing the framework's `appType` + `outputDirectory` inline, and polls
+  `.git/`), then deploys it with `hostinger up` (`--type=nodejs`, upload + server-side `npm install` +
+  build) passing the framework's app type + output directory inline, and polls
   `hosting_get-deployment` until the build completes. Any supported `appType` works (Next.js, Nuxt,
   Express, NestJS, Fastify, Vite/React/Vue SPA, …). `/api` and `/_` keep belonging to PocketBase; deploy
   checks they survived.
