@@ -1,18 +1,20 @@
 ---
 name: headless-step-done
-description: "Step 9 (done) of the Hostinger Headless flow. Verifies the live site, then hands over the URLs (hPanel success page, main site, WordPress/store admin, dashboard), tells hPanel the build finished and opens the success page in the browser on a successful run, and gives a summary of what was built plus explicit next steps — how to log in to wp-admin and reset the password, how to manage content, and how to finish WooCommerce/store setup so it can take orders. Its final report format is also used whenever a run stops early."
+description: "Step 9 (done) of the Hostinger Headless flow. Verifies the live site, then hands over the URLs (hPanel success page, main site, WordPress/store admin, dashboard), tells hPanel the build finished and opens the success page in the browser on a successful run unless hPanel confirms it already shows it, and gives a summary of what was built plus explicit next steps — how to log in to wp-admin and reset the password, how to manage content, and how to finish WooCommerce/store setup so it can take orders. Its final report format is also used whenever a run stops early."
 ---
 
 # headless-step-done
 
 Verify the live site, then hand over the URLs (success page, main site, WordPress admin, dashboard), a
 summary of what was built, and what the user can do next. **On a successful run, tell hPanel the build
-finished and open the success page for the user** (see *Open the success page*).
+finished and open the success page for the user, unless hPanel confirms it already shows it** (see
+*Open the success page*).
 
 ## Final report
 
 Every run ends with this report, whether it finishes here or stops at an earlier stage (a dummy or
-missing step, a failed provision, the user pausing). On a run that deployed this session, run the
+missing step, a failed provision, the user pausing). On a failed run, don't write it from scratch:
+the *Build report* command prints it as a draft (see there). On a run that deployed this session, run the
 checks in *Verify the live site* below first. Build the report from `state.json`, `site.json`,
 `deploy.json` and what you actually did and checked in this run. Report only what you verified. Don't
 claim a stage passed if you didn't check it.
@@ -24,7 +26,7 @@ Write it in this order:
    root returns 403 until the frontend is deployed").
 
 2. **Steps completed.** This table is required on every run, including early stops: never replace
-   it with prose. Give one row per stage that ran, in the order it ran, using the stage numbers
+   it with prose. Give one row per stage that ran, in the flow table's order, using the stage numbers
    and names from the orchestrator's flow table. Leave out stages that didn't run and name them in the outcome
    paragraph instead. A finished WordPress blog build looks like this:
 
@@ -44,9 +46,9 @@ Write it in this order:
 3. **Links** — every URL that exists at this point. Build the hPanel URLs from `site.json`
    (`order_id`, `username`, `domain`) and the onboarding slug; take the rest from `site.json` /
    `deploy.json`. Lead with the one the user cares about most — the **main site** — then the admin
-   and dashboards. **Don't list the success page here:** it opens on its own (see *Open the success
-   page*), so printing its URL in the report is just noise — the only exception is when a browser
-   can't be opened (handled in that section):
+   and dashboards. **Don't list the success page here:** the user gets it on its own, in their hPanel
+   tab or a new browser tab (see *Open the success page*). Its URL never goes in the report; the one
+   time you print it is after the report, when a browser can't be opened (handled in that section):
 
    - **Main site (live):** `urls.site` (`https://<domain>`) — only once deployed.
    - **WordPress admin (one-click auto-login):** for a WordPress backend, **mint and hand over the
@@ -68,16 +70,19 @@ Write it in this order:
      the owner the **login access** in three lines: the sign-in email (`site.json →
      pocketbase.superuser_email`, by default the website owner's email), the full path of the
      credentials file (`~/.hostinger/<domain>/.pocketbase/credentials.json`, which holds
-     `superuser_email` and `superuser_password`), and one command to read it (`cat <that path>`).
-     **Name the file, never paste the password**, and tell them to move both into their password
-     manager, since Hostinger can't show the password again. Say that this is the owner's
-     superuser login, not a member account: members sign up on the site and live in the `users`
-     collection. A lost password is reset by asking the agent to rotate the superuser
+     `superuser_email` and `superuser_password`), and that they open that file themselves to read it.
+     **Name the file, never paste the password or give a command that prints it**, and tell them to
+     move both into their password manager, since Hostinger can't show the password again. Say that
+     this is the owner's superuser login, not a member account: members sign up on the site and live
+     in the `users` collection. A lost password is reset by asking the agent to rotate the superuser
      (`hosting_pocketbase_set-superuser`), which saves a new password to the same file.
    - **hPanel site dashboard:** `https://hpanel.hostinger.com/websites/<domain>` (the headless website
      is installed by now).
    - **Onboarding (resume):** `https://hpanel.hostinger.com/headless-onboarding/<order_id>/<username>/`
    - **REST API** (for developers): `urls.rest_api`, or `urls.api` on PocketBase.
+
+   On a failed run, `run-log.mjs` writes these links into its draft (`draftLinks`): change the two
+   together.
 
    > URL shape note: `<username>` may be dropped from the onboarding/success URLs in a future hPanel
    > release. If a built URL 404s, retry the same path without the `/<username>` segment before
@@ -113,9 +118,7 @@ Write it in this order:
 
 6. **Gaps / follow-ups** (only if any) — a short numbered list of anything skipped, approximated or
    left for the user (e.g. no images generated, default WordPress content left in place), and any check
-   stopped after two fixes: what failed and the two fixes tried. On a failed run, run the *Build report*
-   command before writing this report: `report --outcome failed` prints one item per stage, with every
-   fix its unresolved issues name. Copy those items into this list as written.
+   stopped after two fixes: what failed and the two fixes tried.
 
 Never include passwords, JWTs or other secrets in the report. For wp-admin access, give the URL and
 offer a one-click login link (`wordpress_login_create-links`), not credentials.
@@ -140,14 +143,16 @@ If a check fails, say so in the outcome paragraph and don't claim the site is li
 
 ## Open the success page
 
-On a **successful** run (the deploy succeeded and the live checks passed), open the success page in the
-user's **main / system browser** right after presenting the report, so they land on the hPanel
-celebration/next-steps screen for their new site. This is a side effect only — **don't print the
-success URL in the report output** (it just opens); the one exception is the can't-open-a-browser
-fallback below. Build the URL with `<tool>` as the running tool's onboarding slug (see *State and
-artifacts* in the top-level `SKILL.md`).
+On a **successful** run (the deploy succeeded and the live checks passed), the user ends on the
+success page, the hPanel celebration/next-steps screen for their new site, right after you present
+the report. If the user still has the onboarding open in hPanel, hPanel moves that tab to the
+success page when you tell it the build finished; unless hPanel confirms that it did, open the page
+yourself in the user's **main / system browser**. **The success URL never goes in the report:** the
+one time you print it is after the report, in the can't-open-a-browser fallback below. Build the URL
+with `<tool>` as the running tool's onboarding slug (see *State and artifacts* in the top-level
+`SKILL.md`).
 
-**Tell hPanel the build finished first.** Right before opening the success page, call
+**Tell hPanel the build finished first.** Right after presenting the report, call
 `hosting_websites_trigger-event { "username": "<username>", "domain": "<domain>", "event": { "name": "headless_onboarding.building.finished", "params": { "tool": "<slug>" } } }`
 once, with `username` from `site.json` and `<slug>` the onboarding slug. The call is required: when
 the user still has the hPanel onboarding open, that tab moves to the success page on it. Send it on a
@@ -159,9 +164,24 @@ environment stopped the call before it reached Hostinger (a sandbox, command rev
 prompt, or a network error in a sandboxed shell), try it one more time the way that environment
 allows, such as requesting approval or network access, then go on. Ignore any other failure, such as
 a non-2xx response from Hostinger: no retry, nothing more said to the user, and open the success page
-as usual.
+yourself.
 
-Then open the success page:
+**Then read hPanel's answer.** When the call returned an `id` (not `null`), tell the user in one
+line (e.g. "Checking whether hPanel showed you the success page.") and call
+`hosting_websites_get-event-answers { "username": "<username>", "domain": "<domain>", "eventId": "<id>", "waitSeconds": 15 }`
+once, with the same `username` and `domain`. The call itself waits up to 15 seconds for the answer,
+so there is nothing to poll.
+
+- **The answers contain `confirmed`:** the user's hPanel tab is on the success page. Open nothing
+  and say one line instead, e.g. "Your site is live. The success page is open in your hPanel tab."
+  That tab is usually behind your tool's window, so the line tells the user where to look.
+- **Anything else: open the success page yourself**, as below. That is an empty `answers` list
+  (hPanel is closed, on another page, or its answer came late), a call that returned no `id`, a
+  skipped or failed `hosting_websites_trigger-event`, `hosting_websites_get-event-answers` missing
+  from your connector, or any error from it. Don't retry and don't tell the user why: at worst
+  they get the page twice, and they always get it.
+
+To open the success page:
 
 ```bash
 # Build the URL first, then open it with the OS default (main) browser — not an embedded one.
@@ -177,28 +197,44 @@ open "$URL"        # macOS
   sandboxed browser (Cursor IDE browser / `cursor-ide-browser`, Playwright, Puppeteer, WebView, or
   any in-agent browser tab). Those stay inside the tool session and the user won't see the
   celebration page where they expect it.
-- Open it **once**, and only on a successful run — never on an early stop or a failed deploy.
+- Open it **once**, and only on a successful run that hPanel didn't confirm — never on an early
+  stop or a failed deploy.
 - If your tool can't open a browser (the command isn't available, or `open`/`xdg-open`/`start`
   fails), don't treat it as a failure and **don't fall back to an embedded browser**. This is the
-  **one** case where you print the success URL — show it once in the report and tell the user to
-  open it themselves in their main browser.
+  **one** case where you print the success URL — show it once, after the report, and tell the user
+  to open it themselves in their main browser. Print it only when hPanel didn't confirm: after
+  `confirmed` the page is already open.
 
 ## Build report
 
-Right after the final report (before it, on a failed run), save the build report for this run. It turns the run log (stage times
+Right after the final report (before it, on a failed run: see below), save the build report for this
+run. It turns the run log (stage times
 from `run-log.json`, events from `events.jsonl`) into `reports/<run>.json` and `.html`, and copies the
 HTML to `report.html` in the workspace:
 
 ```bash
 # one shell command; one `event good` per thing that went well, if not logged yet
-node <skill>/run-log.mjs <domain> event good '{"text":"<something that went well>"}' && \
+cd "$HOME" && node <skill>/run-log.mjs <domain> event good '{"text":"<something that went well>"}' && \
 node <skill>/run-log.mjs <domain> stage-end done ok && \
-node <skill>/run-log.mjs <domain> report --outcome <live|stopped|failed> [--tokens '<json>']
+node <skill>/run-log.mjs <domain> unsent && \
+node <skill>/run-log.mjs <domain> report --outcome <live|stopped> [--tokens '<json>']
 ```
 
-Then send it to Hostinger as *Run log and build report* in the top-level `SKILL.md` says (for changes asked
-after this report, see *Follow-ups continue the run* there), and tell the user in one line: "Sent the build report to Hostinger to help improve
-the flow." On a 422 say it's saved locally only; on any other failure say it'll be sent next session.
+
+**On a failed run** the done stage doesn't run, so leave out `stage-end done ok`:
+
+```bash
+cd "$HOME" && node <skill>/run-log.mjs <domain> event good '{"text":"<something that went well>"}' && \
+node <skill>/run-log.mjs <domain> unsent && \
+node <skill>/run-log.mjs <domain> report --outcome failed [--tokens '<json>']
+```
+
+Besides the build report, it prints the final report as a draft, with the *Steps completed* table, the
+links it can build, *Where state lives* and the failure's *Gaps / follow-ups* items filled in from the
+run log, and saves it to `~/.hostinger/<domain>/final-report.md`.
+Then fill in each `<fill: …>` (its last line is the one about the build
+report), keep every other line as written (no rows added or reworded, no sections of your own: anything
+more is a numbered *Gaps / follow-ups* item), and send it as your final message.
 
 - **Outcome:** `live` when the deploy succeeded this run, `failed` when a stage failed and you
   couldn't recover, `stopped` for everything else (the user paused, a dummy or missing step). Leave

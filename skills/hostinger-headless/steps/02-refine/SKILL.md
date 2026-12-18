@@ -28,8 +28,9 @@ question tool is not the user passing on a question; see *When you ask the user*
 **In:** the domain (the workspace directory name), plus anything the user already shared.
 **Out:** `~/.hostinger/<domain>/brief.md`.
 
-Nothing in this step touches Hostinger. Refine is the only writer of `brief.md`. It only asks,
-decides and writes.
+Nothing in this step touches the site on Hostinger. Refine is the only writer of `brief.md`. It only
+asks, decides and writes.
+
 
 ---
 
@@ -134,6 +135,13 @@ the design directions, so it is **not** asked again later; gather it here:
   the vibe. Screenshots welcome.
 - **Colours & brand** — brand/accent colours, logo, fonts, existing copy, photos. Note where they live.
 - **Must-haves and no-gos** — contact form, newsletter, bookings, languages, things to avoid.
+
+Don't ask about design skills. When the user names one anywhere ("use Taste Skill", "with
+Hallmark"), the design step can read two of them: **Taste Skill** and **Hallmark**. Record either as
+the `Design skill:` line in **Design direction**. Anthropic's frontend-design and Vercel's Web
+Interface Guidelines are read on every build, so naming them needs nothing. For any other design
+skill, tell the user in one line ("I can't load that design skill, so I'll go by how you described
+it") and record their words about it as the look they want.
 
 **Existing project — when Step 2 found a project in the folder (required, in the Build mode message):**
 
@@ -322,7 +330,8 @@ the domain; no one was there to answer.">
 land — the frontend step reads this and does not re-ask. Write "Agent's choice: <short style>" when the
 user didn't specify. Record in the user's own words a request to keep their current look ("Keep the look
 we have: <site URL | screenshots | brand guide | the app in this folder>") and any logo idea they describe; the design step acts
-on both.>
+on both. A design skill the user named (Round 3 says which) goes on its own line: "Design skill: `taste-skill`" or "Design
+skill: `hallmark`".>
 
 ## Pages
 - **<Page>** — <one-line purpose>

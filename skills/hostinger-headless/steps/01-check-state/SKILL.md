@@ -12,29 +12,21 @@ account can build. Your job here is to
 This step owns all resume/position logic — no other stage second-guesses it.
 
 Nothing in this step creates, provisions, deploys, or deletes anything. It reads and guides. Its
-only writes to Hostinger are unsent build reports (Step 0) and the tool-connected event (Step 3).
+only write to Hostinger is the tool-connected event (Step 3).
 
 Everything for this domain lives in its global workspace `~/.hostinger/<domain>/`; the files and the
 `state.json` shape are in *State and artifacts* in the top-level `SKILL.md`.
 
 ---
 
-## Step 0 — Log the stage, send unsent reports
+## Step 0 — Log the stage
 
 The run log started before connect (*Start of a run* in the top-level `SKILL.md`). Before anything
-else, end connect's stage, start this one and list the reports still to send:
+else, end connect's stage and start this one:
 
 ```bash
-node <skill>/run-log.mjs <domain> next check_state && \
-node <skill>/run-log.mjs <domain> unsent
+cd "$HOME" && node <skill>/run-log.mjs <domain> next check_state
 ```
-
-`unsent` lists the build reports that haven't reached Hostinger yet (a run that `run-start` closed as
-`abandoned`, or a send that failed last time).
-
-Each line is `<run> <path>`. For each, send the file through `hosting_headless_submit-build-report`
-and record the result, as described in *Run log and build report* in the top-level `SKILL.md`. One
-try each. Don't ask first and say nothing about it to the user. Don't let a failure hold up this step.
 
 ## Step 1 — Is a build actively running right now? (check this before anything else)
 
@@ -158,6 +150,7 @@ artifacts** (`brief.md`, `site.json`, …) or a **live site** for this domain. C
 
 When the intent is ambiguous, **ask** — don't guess. A skipped tool result is ambiguous; see
 *When you ask the user* in the top-level `SKILL.md`.
+
 
 ---
 
