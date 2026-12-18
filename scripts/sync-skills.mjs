@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -41,6 +41,41 @@ function skillName(skillFile) {
   return match[1];
 }
 
+const LEFT_OUT_SKILLS = new Set(["hostinger-connect"]);
+const KEPT_TOOL_ROUTES = new Set(["cursor.md"]);
+const LOCAL_SERVER_FILES = new Set(["connect/launch.mjs", "connect/launch.sh", "connect/bootstrap.mjs", "hostinger-mcp.mjs"]);
+
+function shipsFile(skill, relative) {
+  const parts = relative.split(path.sep);
+  if (parts[0] === "entry") return false;
+  if (skill === "hostinger-headless" && LOCAL_SERVER_FILES.has(parts.join("/"))) return false;
+  if (skill === "hostinger-headless" && parts[0] === "connect" && parts[1] === "tools" && parts.length === 3) {
+    return KEPT_TOOL_ROUTES.has(parts[2]);
+  }
+  return true;
+}
+
+const FORBIDDEN = [
+  [/mcp add|--add-mcp|mcpServers|mcp_servers|~\/\.cursor\/mcp\.json|custom connector|Add Your Own|remote (\(HTTP\) )?MCP server/i, "tells the user to add an MCP server"],
+  [/\b(npx|npm (pack|install|i|exec|view))\b.*@hostinger\/mcp|['"]@hostinger\/mcp/, "fetches or runs @hostinger/mcp"],
+  [/\bclaude (plugin (enable|disable|install|uninstall)|mcp remove)\b/, "changes the user's plugins or MCP servers"],
+  [/headless\.skill\.use|frontend-event-api/, "sends a usage ping", ".md"],
+];
+const WEB_ONLY = /^[ \t]*<!-- omit-in-plugin -->\n[\s\S]*?^[ \t]*<!-- \/omit-in-plugin -->\n?/gm;
+
+function prepareForPlugin() {
+  for (const entry of readdirSync(outDir, { recursive: true, withFileTypes: true })) {
+    if (!entry.isFile()) continue;
+    const file = path.join(entry.parentPath, entry.name);
+    let text = readFileSync(file, "utf8");
+    if (file.endsWith(".md")) writeFileSync(file, (text = text.replace(WEB_ONLY, "")));
+    for (const [pattern, what, ext = ""] of FORBIDDEN) {
+      const line = file.endsWith(ext) && text.split("\n").find((candidate) => pattern.test(candidate));
+      if (line) throw new Error(`${path.relative(outDir, file)} ${what}: ${line.trim()}`);
+    }
+  }
+}
+
 try {
   const { root, label } = resolveSkillsRoot();
   const folders = readdirSync(root)
@@ -56,12 +91,14 @@ try {
   for (const folder of folders) {
     const from = path.join(root, folder);
     const name = skillName(path.join(from, "SKILL.md"));
+    if (LEFT_OUT_SKILLS.has(name)) continue;
     cpSync(from, path.join(outDir, name), {
       recursive: true,
-      filter: (src) => path.relative(from, src).split(path.sep)[0] !== "entry",
+      filter: (src) => shipsFile(name, path.relative(from, src)),
     });
     names.push(name);
   }
+  prepareForPlugin();
 
   console.log(`Synced ${names.length} skills from ${label}: ${names.join(", ")}`);
 } finally {
