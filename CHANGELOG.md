@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.11] - 2026-12-19
+
+### Changed
+
+- Synced with `@hostinger/mcp` 12.4.2: hostinger-headless
+
 ## [0.4.10] - 2026-12-18
 
 ### Changed
