@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.4.12] - 2026-12-22
+
+### Changed
+
+- Synced with `@hostinger/mcp` 12.4.8: deploy-to-hosting, edit-website-files, hostinger-headless, operation catalog
+
 ## [0.4.11] - 2026-12-19
 
 ### Changed

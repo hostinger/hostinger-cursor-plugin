@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "12.4.0",
-  "total": 617,
+  "version": "12.4.8",
+  "total": 623,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -32,6 +32,12 @@
       "agency-hosting_php_replace-website-extensions",
       "agency-hosting_php_replace-website-options",
       "agency-hosting_php_update-website-version",
+      "agency-hosting_ssh_add-website-key",
+      "agency-hosting_ssh_delete-website-key",
+      "agency-hosting_ssh_disable-website-password",
+      "agency-hosting_ssh_enable-website-password",
+      "agency-hosting_ssh_list-website-keys",
+      "agency-hosting_ssh_set-website-remote-access",
       "agency-hosting_ssl_install-website",
       "agency-hosting_ssl_reinstall-website",
       "agency-hosting_ssl_uninstall-website",
