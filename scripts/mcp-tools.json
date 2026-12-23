@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "12.4.8",
-  "total": 623,
+  "version": "12.7.1",
+  "total": 626,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -228,6 +228,8 @@
     ],
     "gpu": [
       "changelog_list-entries",
+      "gpu_catalog_llm-model",
+      "gpu_catalog_llm-model-variant",
       "gpu_catalog_pool",
       "gpu_catalog_pool-instance-types",
       "gpu_catalog_pool-os-templates",
@@ -235,6 +237,7 @@
       "gpu_exposed-services_delete",
       "gpu_exposed-services_list",
       "gpu_instances_create",
+      "gpu_instances_create-llm",
       "gpu_instances_delete",
       "gpu_instances_get",
       "gpu_instances_list",
