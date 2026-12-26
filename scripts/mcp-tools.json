@@ -1,7 +1,7 @@
 {
   "package": "@hostinger/mcp",
-  "version": "12.7.1",
-  "total": 626,
+  "version": "13.1.1",
+  "total": 631,
   "groups": {
     "agency-hosting": [
       "agency-hosting_cache_clear-website",
@@ -76,18 +76,18 @@
     ],
     "billing": [
       "billing_catalog_list",
-      "billing_orders_create-purchase",
+      "billing_orders_create-purchase-payment-link",
       "billing_payment-methods_delete",
       "billing_payment-methods_list",
       "billing_payment-methods_set-default",
       "billing_promotions_claim",
       "billing_promotions_claimable",
+      "billing_subscriptions_create-renewal-payment-link",
+      "billing_subscriptions_create-upgrade-payment-link",
       "billing_subscriptions_disable-auto-renewal",
       "billing_subscriptions_enable-auto-renewal",
       "billing_subscriptions_estimate-upgrade",
       "billing_subscriptions_list",
-      "billing_subscriptions_renew",
-      "billing_subscriptions_upgrade",
       "changelog_list-entries"
     ],
     "dns": [
@@ -470,9 +470,14 @@
     ],
     "reach": [
       "changelog_list-entries",
+      "reach_automations_add-step",
+      "reach_automations_change-status",
+      "reach_automations_create",
+      "reach_automations_delete-step",
       "reach_automations_get",
       "reach_automations_list",
       "reach_automations_list-steps",
+      "reach_automations_update-step",
       "reach_campaigns_create-draft",
       "reach_campaigns_get",
       "reach_campaigns_list",
