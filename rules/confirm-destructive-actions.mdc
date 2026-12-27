@@ -13,7 +13,7 @@ Every operation that `search` reports with `destructive: true`, every operation 
 
 The ones that do the most damage when wrong — confirm these even inside a flow the user already approved:
 
-- **Spends money:** `billing_orders_create-purchase` (every product, domains and VPS included), `billing_subscriptions_renew`.
+- **Creates an unpaid order:** `billing_orders_create-purchase-payment-link` (every product, domains and VPS included), `billing_subscriptions_create-renewal-payment-link`, `billing_subscriptions_create-upgrade-payment-link`. These charge nothing: the user pays through the returned link.
 - **Deletes data for good:** `hosting_websites_delete`, `agency-hosting_websites_delete`, `hosting_databases_delete`, `agency-hosting_databases_delete-website`, `wordpress_installations_delete`, `vps_virtual-machines_recreate`.
 - **Overwrites what is live:** `hosting_deploy`, `hosting_websites_deploy-static-site-archive`, `hosting_nodejs_start-build`,`wordpress_installations_import-website`, `agency-hosting_deploy-php-application`, `agency-hosting_deploy-node-static-website`, `vps_snapshots_restore`, `vps_backups_restore`.
 - **Replaces a whole set:** `hosting_nodejs_replace-environment-variables` (every variable not sent is deleted), `agency-hosting_php_replace-website-options`, `agency-hosting_php_replace-website-extensions`.
